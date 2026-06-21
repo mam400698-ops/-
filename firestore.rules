@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloudfire-store {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Exam validation helper
+    function isValidExam(data) {
+      return data.keys().hasAll(['id', 'subject', 'date', 'notes', 'userId', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 7
+        && isValidId(data.id)
+        && data.subject is string
+        && data.subject.size() > 0
+        && data.subject.size() <= 100
+        && data.notes is string
+        && data.notes.size() <= 1000
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Task validation helper
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'title', 'examId', 'completed', 'duration', 'userId', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 8
+        && isValidId(data.id)
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 150
+        && isValidId(data.examId)
+        && data.completed is bool
+        && data.duration is number
+        && data.duration >= 0
+        && data.duration <= 10000
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: Exams
+    match /exams/{examId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn() 
+        && isValidId(examId) 
+        && isValidExam(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(examId)
+        && resource.data.userId == request.auth.uid
+        && isValidExam(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Action: Edit Exam Details
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subject', 'date', 'notes', 'updatedAt'])
+        );
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Collection: Tasks
+    match /tasks/{taskId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(taskId)
+        && isValidTask(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(taskId)
+        && resource.data.userId == request.auth.uid
+        && isValidTask(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Action: Toggle completion state, edit title, or update study duration
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(['completed', 'title', 'duration', 'updatedAt'])
+        );
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

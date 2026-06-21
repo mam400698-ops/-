@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Exam": {
+      "title": "Exam Info",
+      "description": "An exam record with subject name, date, and user association.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subject", "date", "userId", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Study Task",
+      "description": "A study subtask associated with an exam or general study session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "examId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "duration": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "examId", "completed", "userId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "exams/{examId}": {
+      "schema": "Exam",
+      "description": "Exams added by the student to calculate time remaining."
+    },
+    "tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Study list tasks for each subject."
+    }
+  }
+}

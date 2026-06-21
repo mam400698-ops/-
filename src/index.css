@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Tajawal", "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  /* Custom colors for pink and mauve aesthetic */
+  --color-primary-pink: #f472b6;       /* soft blush pink */
+  --color-primary-mauve: #c084fc;      /* sweet lavender mauve */
+  --color-deep-mauve: #9333ea;         /* deep mauve for headers */
+  --color-accent-pink: #ec4899;        /* accent pink for buttons/countdown */
+  --color-pastel-pink-bg: #fff1f2;     /* warm pinkish ground */
+  --color-pastel-mauve-bg: #f5f3ff;    /* clean mauve ground */
+  --color-cozy-white: #fafafa;         /* elegant off-white */
+}
+
+/* Base resets & scrollbars in pink/mauve style */
+body {
+  font-family: var(--font-sans);
+  background-color: #fdfafb;
+  color: #374151; /* soft charcoal, no harsh black */
+}
+
+/* Custom gorgeous animations */
+@keyframes delicate-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-effect {
+  animation: delicate-float 4s ease-in-out infinite;
+}
+
+/* Customize scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-pastel-mauve-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-pink);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-pink);
+}
+
